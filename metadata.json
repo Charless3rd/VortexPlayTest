@@ -1,0 +1,6 @@
+{
+  "name": "VortexPlay",
+  "description": "Jogue seus jogos Steam no navegador de qualquer lugar com streaming remoto WebRTC, suporte a controles e sincronização de biblioteca.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
