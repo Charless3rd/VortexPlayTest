@@ -4,7 +4,6 @@ import {
   Cloud,
   Copy,
   Check,
-  ExternalLink,
   Laptop,
   Loader2,
   Play,
@@ -16,7 +15,6 @@ import {
   STREAM_PRESETS,
   SteamGame,
   StreamPresetId,
-  buildCloudServiceUrl,
   formatPairingCodeDisplay,
   isValidMacAddress,
   isValidPairingCode,
@@ -39,6 +37,10 @@ interface ConnectPcViewProps {
     peerConnection: RTCPeerConnection;
   }) => void;
   onStartDemoPlay: (game?: SteamGame) => void;
+  onOpenCloudScreen: (params: {
+    gameName: string;
+    provider: 'geforcenow' | 'boosteroid' | 'custom';
+  }) => void;
 }
 
 export function ConnectPcView({
@@ -49,6 +51,7 @@ export function ConnectPcView({
   onRemoveHost,
   onStartRemoteSession,
   onStartDemoPlay,
+  onOpenCloudScreen,
 }: ConnectPcViewProps) {
   const [mode, setMode] = useState<'cloud' | 'pc' | 'wol'>('cloud');
 
@@ -304,24 +307,33 @@ export function ConnectPcView({
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <a
-                href={buildCloudServiceUrl('geforcenow', cloudSearch)}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenCloudScreen({ gameName: cloudSearch, provider: 'geforcenow' })
+                }
                 className="inline-flex items-center gap-2 rounded-lg bg-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-sky-400"
               >
-                Abrir no GeForce NOW (Navegador)
-                <ExternalLink className="h-4 w-4" aria-hidden="true" />
-              </a>
-              <a
-                href={buildCloudServiceUrl('boosteroid', cloudSearch)}
-                target="_blank"
-                rel="noopener noreferrer"
+                Abrir na Tela do GeForce NOW
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenCloudScreen({ gameName: cloudSearch, provider: 'boosteroid' })
+                }
                 className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-[#1B2434] px-4 py-2.5 text-sm font-medium text-slate-100 transition-colors hover:bg-slate-700"
               >
                 Abrir no Boosteroid
-                <ExternalLink className="h-4 w-4" aria-hidden="true" />
-              </a>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenCloudScreen({ gameName: cloudSearch, provider: 'custom' })
+                }
+                className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-[#0B0F17] px-4 py-2.5 text-sm font-medium text-sky-300 transition-colors hover:border-sky-400/50"
+              >
+                Embutir Jogo (Render / Servidor)
+              </button>
             </div>
 
             {games.length > 0 && (
@@ -337,22 +349,24 @@ export function ConnectPcView({
                     >
                       <span className="text-sm font-medium text-slate-100">{g.name}</span>
                       <div className="flex items-center gap-3 text-xs">
-                        <a
-                          href={buildCloudServiceUrl('geforcenow', g.name)}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onOpenCloudScreen({ gameName: g.name, provider: 'geforcenow' })
+                          }
                           className="font-medium text-sky-400 hover:underline"
                         >
                           GeForce NOW
-                        </a>
-                        <a
-                          href={buildCloudServiceUrl('boosteroid', g.name)}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onOpenCloudScreen({ gameName: g.name, provider: 'boosteroid' })
+                          }
                           className="font-medium text-slate-300 hover:underline"
                         >
                           Boosteroid
-                        </a>
+                        </button>
                       </div>
                     </li>
                   ))}

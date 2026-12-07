@@ -256,3 +256,35 @@ export function normalizeMacAddress(input: string): string {
 export function isValidMacAddress(input: string): boolean {
   return /^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(normalizeMacAddress(input));
 }
+
+export function validateEmbedUrl(input: string): {
+  valid: boolean;
+  url: string;
+  error?: string;
+} {
+  const trimmed = input.trim();
+  if (!trimmed) {
+    return {
+      valid: false,
+      url: '',
+      error: 'Informe a URL HTTPS do seu servidor (ex: Render, Sunshine Web ou jogo WebGL).',
+    };
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return {
+        valid: false,
+        url: '',
+        error: 'A URL precisa começar com https:// ou http://.',
+      };
+    }
+    return { valid: true, url: parsed.toString() };
+  } catch {
+    return {
+      valid: false,
+      url: '',
+      error: 'URL inválida. Exemplo: https://meu-jogo.onrender.com',
+    };
+  }
+}

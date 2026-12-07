@@ -13,6 +13,7 @@ import {
   mapSteamGenresToLocal,
   normalizeMacAddress,
   normalizePairingCode,
+  validateEmbedUrl,
   validateSteamIdentifier,
 } from './steam';
 
@@ -72,4 +73,10 @@ test('buildCloudServiceUrl and MAC address validation work correctly', () => {
   assert.equal(normalizeMacAddress('aa-bb-cc-11-22-33'), 'AA:BB:CC:11:22:33');
   assert.equal(isValidMacAddress('aa:bb:cc:11:22:33'), true);
   assert.equal(isValidMacAddress('aa:bb:cc'), false);
+});
+
+test('validateEmbedUrl rejects empty or javascript URLs and accepts https URLs', () => {
+  assert.equal(validateEmbedUrl('').valid, false);
+  assert.equal(validateEmbedUrl('javascript:alert(1)').valid, false);
+  assert.equal(validateEmbedUrl('https://meu-jogo.onrender.com').valid, true);
 });

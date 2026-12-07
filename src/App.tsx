@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { CloudProvider, CloudViewport } from './components/CloudViewport';
 import { ConnectPcView } from './components/ConnectPcView';
 import { ControllerTesterView } from './components/ControllerTesterView';
 import { HostModeView } from './components/HostModeView';
@@ -72,6 +73,10 @@ export default function App() {
   const [selectedGenre, setSelectedGenre] = useState<GameGenre>('Todos');
   const [controllerOnly, setControllerOnly] = useState(false);
   const [syncModalOpen, setSyncModalOpen] = useState(false);
+  const [activeCloudSession, setActiveCloudSession] = useState<{
+    gameName: string;
+    provider: CloudProvider;
+  } | null>(null);
   const [activeStream, setActiveStream] = useState<ActiveStreamState | null>(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('autostart') === '1') {
@@ -200,6 +205,7 @@ export default function App() {
         activeRoute={route}
         onNavigate={(nextRoute) => {
           if (activeStream) handleExitStream();
+          if (activeCloudSession) setActiveCloudSession(null);
           setRoute(nextRoute);
         }}
         onOpenSync={() => setSyncModalOpen(true)}
@@ -219,6 +225,12 @@ export default function App() {
               setRoute('connect');
             }}
             onExit={handleExitStream}
+          />
+        ) : activeCloudSession ? (
+          <CloudViewport
+            initialGameName={activeCloudSession.gameName}
+            initialProvider={activeCloudSession.provider}
+            onExit={() => setActiveCloudSession(null)}
           />
         ) : route === 'library' ? (
           <LibraryView
@@ -244,6 +256,7 @@ export default function App() {
             onRemoveHost={(id) => setPairedHosts((prev) => prev.filter((h) => h.id !== id))}
             onStartRemoteSession={handleStartRemoteSession}
             onStartDemoPlay={(game) => handlePlayGame(game ?? games[0] ?? STARTER_GAMES[0])}
+            onOpenCloudScreen={(params) => setActiveCloudSession(params)}
           />
         ) : route === 'host' ? (
           <HostModeView games={games} />
@@ -252,7 +265,7 @@ export default function App() {
         )}
       </main>
 
-      {!activeStream && (
+      {!activeStream && !activeCloudSession && (
         <footer className="border-t border-white/8 bg-[#0B0F17] px-4 py-6 sm:px-6 lg:px-10">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
             <p>VortexPlay · Streaming remoto de jogos Steam direto no navegador</p>
